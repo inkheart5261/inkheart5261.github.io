@@ -162,6 +162,19 @@
   .wp-gallery figure.full{grid-column:1/-1}
   .wp-gallery figure.full .ph{aspect-ratio:16/8}
   .wp-gallery figcaption{margin-top:9px;font-size:14px;font-weight:300;color:var(--dim)}
+  .wp-sections{padding:56px 0 0}
+  .wp-set+.wp-set{margin-top:56px}
+  .wp-set .wp-label{margin-bottom:18px}
+  .wp-row{display:grid;gap:14px;margin-top:14px}
+  .wp-row.r1{grid-template-columns:1fr} .wp-row.r2{grid-template-columns:1fr 1fr} .wp-row.r3{grid-template-columns:1fr 1fr 1fr}
+  .wp-row figure{margin:0}
+  .wp-row .ph{display:grid;place-items:center;border:1px solid rgba(242,241,238,.1);background:rgba(242,241,238,.02);overflow:hidden;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--faint)}
+  .wp-row.r1 .ph{aspect-ratio:16/8} .wp-row.r2 .ph{aspect-ratio:3/2} .wp-row.r3 .ph{aspect-ratio:4/3}
+  .wp-row .ph img,.wp-row .ph span{grid-area:1/1} .wp-row .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .wp-credit{margin-top:12px;font-size:13px;font-weight:300;color:var(--dim)}
+  .wp-credit a{color:var(--dim);text-decoration:none} .wp-credit a:hover{color:var(--fg)}
+  .wp-video{position:relative;aspect-ratio:16/9;background:rgba(242,241,238,.03);border:1px solid rgba(242,241,238,.1)}
+  .wp-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .wp-credits{padding:26px 0 0;font-size:14px;font-weight:300;color:var(--faint)}
   .wp-next{display:flex;justify-content:space-between;gap:30px;padding:56px 0 70px;border-top:1px solid rgba(242,241,238,.08);margin-top:64px}
   .wp-next a{color:var(--dim);text-decoration:none;font-size:17.5px;font-weight:300;cursor:pointer;max-width:45%}
@@ -187,6 +200,7 @@
     .wp-head{grid-template-columns:1fr;gap:28px;padding-top:24px}
     .wp-sec{grid-template-columns:1fr;gap:16px;padding-top:44px}
     .wp-gallery{grid-template-columns:1fr}
+    .wp-row.r2,.wp-row.r3{grid-template-columns:1fr}
   }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -298,13 +312,16 @@ const WORKS = [
     venue:'Park Avenue Armory, New York (premiere Dec 3–14, 2024)',
     tools:'Unreal Engine, TouchDesigner, PyTorch, StyleGAN3', collab:'Cao Yuxi (new media artist), Kyle Abraham (choreographer), yMusic',
     logline:'A multimedia ballet in which AI-generated Shanshui landscapes become living, performable light.',
-    desc:['Dear Lord, Make Me Beautiful is a multimedia ballet presented at Park Avenue Armory, in collaboration with new media artist Cao Yuxi, choreographer Kyle Abraham, and yMusic.',
-          'I contributed to the visual design and the real-time cue system, exploring how generative AI can extend traditional creative practices into responsive, performative media. The work involved training a StyleGAN3 model on Chinese Shanshui paintings, translating the AI-generated imagery into GPU-based particle systems in Unreal Engine, and designing an OSC-driven cue system that let performers and operators shape the visuals in real time during the live performance.'],
+    desc:['Dear Lord, Make Me Beautiful is a multimedia ballet created with choreographer Kyle Abraham, new media artist Cao Yuxi and the ensemble yMusic, premiered at Park Avenue Armory in December 2024. Landscapes drawn from Chinese Shanshui painting surround the dancers as a moving field of light.',
+          'As part of the visual team, I worked on the visual design and the real-time cue system. We trained a StyleGAN3 model on Shanshui paintings and turned its generated imagery into GPU particle systems in Unreal Engine, so the landscapes could gather, disperse and drift as three-dimensional light.',
+          'An OSC-based cue system linking TouchDesigner and Unreal Engine let operators shape these visuals live, in time with the dancers. The project was a way to test how generative AI can carry a traditional painting language into responsive, performable media.'],
     links:[{label:'Press Release · Park Avenue Armory', url:'https://www.armoryonpark.org/programs_events/detail/dear_lord'}],
-    captions:['Premiere, Park Avenue Armory','Rehearsal','StyleGAN model training result','Generated video','AI imagery as controllable 3D particles in Unreal Engine','Cue system in TouchDesigner and Unreal Engine'],
-    credits:'Premiere photo by Stephanie Berger, courtesy of Park Avenue Armory.' },
+    captions:['Premiere, Park Avenue Armory'],
+    sections:[ { label:'Rehearsal', file:'rehearsal', n:10, rows:[1,2,2,2,3] },
+               { label:'Premiere, Park Avenue Armory', file:'premiere', n:6, rows:[1,2,3], credit:'Photo by Stephanie Berger, Courtesy of Park Avenue Armory.' } ],
+    video:'FjMTtw51SPU' },
 
-  { key:'plotter', title:'A Shared Interface for Interactive Plotter Design', sub:'From Drawing to Paper Embroidery', short:'Interactive Plotter Design', year:'Ongoing', type:'Research', cat:'Interface', look:'moire',
+  { key:'plotter', external:'https://creative-motion-control-course.github.io/Team-Cook/', title:'A Shared Interface for Interactive Plotter Design', sub:'From Drawing to Paper Embroidery', short:'Interactive Plotter Design', year:'Ongoing', type:'Research', cat:'Interface', look:'moire',
     medium:'Interactive Fabrication · Creative Support Tool', role:'', venue:'Creative Motion Control, UC Santa Barbara', tools:'CNC pen plotter, paper embroidery', collab:'Zhifan Guo',
     logline:'',
     desc:['A shared interface for designing with an interactive CNC plotter, carrying one workflow from drawing to paper embroidery. Developed with Zhifan Guo, the project grew out of an interactive Moir\u00e9 pattern plotter into an interface for paper embroidery.','Full project text coming soon.'],
@@ -335,21 +352,24 @@ const WORKS = [
   { key:'rasa', title:'The RASA Project', short:'The RASA Project', year:'2023', type:'Art', cat:'Performance', look:'thermal',
     medium:'Multimedia Performance · Real-time Data Visualization', role:'Visual Assistant, Projection Engineer',
     venue:'National Sawdust, Brooklyn, NY (Oct 31, 2023)', tools:'TouchDesigner, MadMapper',
-    collab:'A transdisciplinary team of musicians, neuroengineers, choreographers and visual artists',
+    collab:'A transdisciplinary team of musicians, a neuroscientist, a director, a choreographer and visual artists',
     logline:'A dancer wearing a brain-sensing headband becomes the spirit of the Earth.',
-    desc:['The RASA Project is a multimedia performance at National Sawdust responding to the climate crisis, developed by a transdisciplinary team across several universities. Across seven chapters, a dancer wearing an EEG headband and live musicians drive evolving ink-painting visuals.',
-          'I designed the visual system in TouchDesigner. Acoustic frequencies shape the brush strokes in the foreground, while amplified EEG alpha waves animate a background particle field of decaying letters, the "dust". The work asks how live biological and sonic data can become artistic material, and how computational tools can make emotional and bodily experience visible on stage.'],
+    desc:['The RASA Project is a multimedia performance responding to the climate crisis, presented by National Sawdust in Brooklyn on October 31, 2023. Across seven chapters, a dancer wearing an EEG headband becomes the spirit of the Earth, while live music and her brain activity drive ink-painting visuals projected around her. The cast brought together performers from the Manhattan School of Music, Columbia University, Yale\u2019s Geffen School of Drama, Peridance Center and Tsinghua University.',
+          'Working with the director and choreographer, I designed the real-time visual system in TouchDesigner and mapped it onto the stage. Low, mid and high frequencies of the live sound shape the brush strokes in the foreground; the dancer\u2019s alpha waves, extracted by the team\u2019s neuroscientist, set a background field of decaying letters, the \u201cdust\u201d, in motion. Both layers share one palette, so sound and body read as a single ink painting.',
+          'The work asks how live biological and sonic data can become artistic material, and how computational tools can make emotional and bodily experience visible on stage.'],
     links:[{label:'Event · National Sawdust', url:'https://www.nationalsawdust.org/event/the-rasa-project'},
            {label:'Review · The Week Over Heard', url:'https://poisonputtosound.substack.com/p/the-week-over-heard-3'},
            {label:'Feature · WeChat', url:'https://mp.weixin.qq.com/s/TUdqyUpThshoLbZxR-bf3w'}],
-    captions:['National Sawdust, Oct 31, 2023','"Brush" effects driven by real-time audio','"Dust" effects driven by real-time EEG','Final composites with a unified palette','Performance documentation'],
-    credits:'Photography by Maria Baranova and Jill Steinberg.' },
+    captions:['National Sawdust, Oct 31, 2023'],
+    sections:[ { label:'Performance, National Sawdust', file:'baranova', n:3, rows:[1,2], credit:'Photography by Maria Baranova.' },
+               { label:'', file:'steinberg', n:4, rows:[2,2], credit:'Photography by Jill Steinberg.' } ],
+    video:'W8X4nxDU0RQ' },
 
-  { key:'ideascape', title:'IdeaScape', short:'IdeaScape', year:'2026', type:'Research', cat:'Interface', look:'pool',
+  { key:'ideascape', external:'https://cs185-gr6.onrender.com/', title:'IdeaScape', short:'IdeaScape', year:'2026', type:'Research', cat:'Interface', look:'pool',
     medium:'UI/UX Research · Creative Support Tool', role:'', venue:'', tools:'', collab:'',
     logline:'',
     desc:['A creative support tool and UI/UX research project.','Full project text coming soon.'],
-    links:[{label:'Live Prototype', url:'https://cs185-gr6.onrender.com'}],
+    links:[{label:'Live Prototype', url:'https://cs185-gr6.onrender.com/'}],
     captions:['Interface','User study','Prototype'] },
 
   { key:'peo-tapestry', title:'Peo-Tapestry', short:'Peo-Tapestry', year:'2024–25', type:'Art', cat:'Moving Image', look:'gold',
@@ -766,16 +786,35 @@ const rayFS=`uniform sampler2D uTex; uniform float uFade,uTime; varying vec2 vUv
     float a=pow(e,1.3)*tw*w*(1.-smoothstep(.6,1.,e))*smoothstep(.0,.35,e);
     gl_FragColor=vec4(c*a*uFade,1.); }`;
 const ECHO_TINTS=[new THREE.Color(0x7ff6ff), new THREE.Color(0xff7ad9), new THREE.Color(0xfff07a)];
-const assets = WORKS.map((w,i)=>({ tex:makeTexture(w.look, 101+i*17), label:null, url:null }));
+// start every screen with a cheap dark texture; paint a placeholder only if the work has no cover yet, one per idle moment
+const BLANK=(()=>{ const c=document.createElement('canvas'); c.width=c.height=4; const x=c.getContext('2d'); x.fillStyle='#14121a'; x.fillRect(0,0,4,4); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+const assets = WORKS.map(()=>({ tex:BLANK, label:null, url:null }));
+const idle=window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:600})):(f=>setTimeout(f,60));
+const phQueue=[]; let phBusy=false;
+function queuePlaceholder(i){ phQueue.push(i); if(!phBusy) pumpPh(); }
+function pumpPh(){ const i=phQueue.shift(); if(i===undefined){ phBusy=false; return; } phBusy=true;
+  idle(()=>{ if(!assets[i].real){ const t=makeTexture(WORKS[i].look,101+i*17); assets[i].tex=t; screens.forEach(s=>{ if(s.wi===i) s.setTex(t); }); } pumpPh(); }); }
 const screens=[], hitMeshes=[];
 const coverOf=w=>w.image||`${ROOT}img/${w.key}/cover.jpg`;
 const galleryOf=(w,i)=>(w.images&&w.images[i])||`${ROOT}img/${w.key}/${i+1}.jpg`;
+const secFile=(w,sec,j)=>`${ROOT}img/${w.key}/${sec.file}-${String(j+1).padStart(2,'0')}.jpg`;
+const galleryList=w=> w.sections ? w.sections.flatMap(sec=>Array.from({length:sec.n},(_,j)=>secFile(w,sec,j)))
+                                  : Array.from({length:Math.max(0,(w.captions||[]).length-1)},(_,i)=>galleryOf(w,i));
 const MISSING=new Set((()=>{ try{ return JSON.parse(sessionStorage.getItem('missing-img')||'[]'); }catch(e){ return []; } })());
 const markMissing=u=>{ MISSING.add(u); try{ sessionStorage.setItem('missing-img',JSON.stringify([...MISSING])); }catch(e){} };
 const TEXCACHE=new Map(); window.__miss=markMissing;
-const loadTexP=path=>{ if(MISSING.has(path)) return Promise.resolve(null); if(!TEXCACHE.has(path)) TEXCACHE.set(path,new Promise(res=>{ new THREE.TextureLoader().load(path,t=>{ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=MAXANI; res(t); },undefined,()=>{ markMissing(path); res(null); }); })); return TEXCACHE.get(path); };
+// images are decoded off the main thread (ImageBitmap) and capped at 1600px, so they don't stall the animation
+const CAN_BITMAP=typeof createImageBitmap==='function';
+function fetchTex(path){ return new Promise(res=>{
+  if(CAN_BITMAP){ fetch(path).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(b=>createImageBitmap(b,{ imageOrientation:'flipY', premultiplyAlpha:'none' }))
+      .then(bm=>{ if(Math.max(bm.width,bm.height)>1600){ const k=1600/Math.max(bm.width,bm.height); return createImageBitmap(bm,{ resizeWidth:Math.round(bm.width*k), resizeHeight:Math.round(bm.height*k), resizeQuality:'high' }).then(b2=>{ bm.close&&bm.close(); return b2; }).catch(()=>bm); } return bm; })
+      .then(bm=>{ const t=new THREE.Texture(bm); t.flipY=false; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=MAXANI; t.needsUpdate=true; res(t); })
+      .catch(()=>{ markMissing(path); res(null); }); }
+  else new THREE.TextureLoader().load(path,t=>{ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=MAXANI; res(t); },undefined,()=>{ markMissing(path); res(null); });
+}); }
+const loadTexP=path=>{ if(MISSING.has(path)) return Promise.resolve(null); if(!TEXCACHE.has(path)) TEXCACHE.set(path,fetchTex(path)); return TEXCACHE.get(path); };
 // load the covers nearest the front first, the rest a moment later
-WORKS.forEach((w,i)=>setTimeout(()=>loadTexP(coverOf(w)).then(t=>{ if(!t) return; assets[i].tex=t; assets[i].real=true; screens.forEach(s=>{ if(s.wi===i) s.setTex(t); }); }), (i<3||i>=N-2)?0:400+i*60));
+WORKS.forEach((w,i)=>setTimeout(()=>loadTexP(coverOf(w)).then(t=>{ if(!t){ queuePlaceholder(i); return; } assets[i].tex=t; assets[i].real=true; screens.forEach(s=>{ if(s.wi===i) s.setTex(t); }); }), (i<3||i>=N-2)?0:400+i*60));
 
 const geo = new THREE.PlaneGeometry(PW+PAD, PH+PAD, 48, 32);
 const HITGEO=new THREE.PlaneGeometry(PW,PH), HITMAT=new THREE.MeshBasicMaterial({ visible:false });
@@ -954,8 +993,18 @@ function fillDetail(a){ const w=WORKS[a]; curWork=a; const $=id=>document.getEle
   $('dDesc').innerHTML=(w.desc||[]).map(t=>`<p>${esc(t)}</p>`).join('')+(w.note?`<p class="note">${esc(w.note)}</p>`:'');
   const H=w.honors||[]; $('dHonorsWrap').style.display=H.length?'':'none';
   $('dHonors').innerHTML=H.map(([d,t])=>`<li><span>${esc(d).toUpperCase()}</span><div>${esc(t)}</div></li>`).join('');
+  const fig=(url,cls,ph,alt,cap)=>`<figure class="${cls}"><div class="ph"><span>${ph}</span>${MISSING.has(url)?'':`<img src="${url}" alt="${esc(alt)}" loading="lazy" decoding="async" onload="this.previousElementSibling.remove()" onerror="window.__miss&&window.__miss(this.getAttribute('src'));this.remove()">`}</div>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;
+  if(w.sections){
+    $('dGallery').className='wp-sections';
+    $('dGallery').innerHTML=w.sections.map(sec=>{ let j=0;
+      const rows=sec.rows.map(k=>{ const items=[]; for(let q=0;q<k&&j<sec.n;q++,j++) items.push(fig(secFile(w,sec,j),'',`${sec.file.toUpperCase()} ${String(j+1).padStart(2,'0')}`,`${w.title}, ${sec.label||sec.file} ${j+1}`,'')); return `<div class="wp-row r${k}">${items.join('')}</div>`; }).join('');
+      return `<div class="wp-set">${sec.label?`<div class="wp-label">${esc(sec.label)}</div>`:''}${rows}${sec.credit?`<p class="wp-credit">${esc(sec.credit)}</p>`:''}</div>`; }).join('')
+      + (w.video?`<div class="wp-set"><div class="wp-label">Video</div><div class="wp-video"><iframe src="https://www.youtube-nocookie.com/embed/${w.video}?rel=0" title="${esc(w.title)}, video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="wp-credit"><a href="https://www.youtube.com/watch?v=${w.video}" target="_blank" rel="noopener">Watch on YouTube \u2197</a></p></div>`:'');
+  } else {
+  $('dGallery').className='wp-gallery';
   const caps=(w.captions||[]).slice(1);
   $('dGallery').innerHTML=caps.map((c,i)=>`<figure class="${i===0?'full':''}"><div class="ph"><span>IMAGE ${i+1}</span>${MISSING.has(galleryOf(w,i))?'':`<img src="${galleryOf(w,i)}" alt="${esc(c)}" loading="lazy" decoding="async" onload="this.previousElementSibling.remove()" onerror="window.__miss&&window.__miss(this.getAttribute('src'));this.remove()">`}</div><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  }
   $('dCredits').textContent=w.credits||''; $('dCredits').style.display=w.credits?'':'none';
   const lo=isSolo(a)?N:0, sz=isSolo(a)?WORKS.length-N:N, pv=lo+mod(a-lo-1,sz), nx=lo+mod(a-lo+1,sz);
   $('dPrev').innerHTML=`<small>← PREVIOUS</small>${esc(WORKS[pv].title)}`; $('dPrev').onclick=e=>{ e.preventDefault(); openDetail(pv); };
@@ -1068,7 +1117,7 @@ canvas.addEventListener('pointermove',e=>{ mouse.x=e.clientX/innerWidth*2-1; mou
 let hoverQ=false;
 canvas.addEventListener('pointerup',e=>{ canvas.classList.remove('dragging'); if(!down) return;
   if(!down.moved){ const s=pick(e);
-    if(s){ if(mode==='spiral') target=Math.round(p+s.rel); openDetail(s.wi); } }
+    if(s){ const ext=WORKS[s.wi].external; if(ext){ window.open(ext,'_blank','noopener'); } else { if(mode==='spiral') target=Math.round(p+s.rel); openDetail(s.wi); } } }
   else if(mode==='spiral') target=Math.round(target);
   lastInput=performance.now(); down=null; });
 addEventListener('keydown',e=>{
@@ -1076,7 +1125,7 @@ addEventListener('keydown',e=>{
   if(detailOpen||mode!=='spiral') return;
   if(['ArrowDown','ArrowRight','PageDown'].includes(e.key)){ target=Math.round(target)+1; lastInput=performance.now(); }
   if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){ target=Math.round(target)-1; lastInput=performance.now(); }
-  if(e.key==='Enter') openDetail(mod(Math.round(p),N)); });
+  if(e.key==='Enter'){ const a=mod(Math.round(p),N); if(WORKS[a].external) window.open(WORKS[a].external,'_blank','noopener'); else openDetail(a); } });
 
 /* ---------------- the focused work's images loop inside the aurora ---------------- */
 const SLIDE={ list:[], idx:0, work:-1, cur:null, next:null, mix:1, last:0, cache:new Map(), op:0 };
@@ -1089,10 +1138,10 @@ function crossTo(t){
   B.tA.value=SLIDE.cur; B.uAspA.value=aspOf(SLIDE.cur); B.tB.value=t; B.uAspB.value=aspOf(t);
 }
 async function setSlideWork(a){
-  SLIDE.work=a; const w=WORKS[a], n=Math.max(0,(w.captions||[]).length-1);
+  SLIDE.work=a; const w=WORKS[a], gl=galleryList(w), n=gl.length;
   SLIDE.list=[assets[a].tex]; SLIDE.idx=0; crossTo(assets[a].tex);
   const real=[]; const c=await loadTexP(coverOf(w)); if(c) real.push(c);
-  for(let i=0;i<n;i++){ if(SLIDE.work!==a) return; const t=await loadTexP(galleryOf(w,i)); if(!t) break; real.push(t); }
+  for(let i=0;i<n;i++){ if(SLIDE.work!==a) return; const t=await loadTexP(gl[i]); if(!t) break; real.push(t); }
   if(SLIDE.work!==a) return;
   if(real.length){ SLIDE.list=real; SLIDE.idx=0; if(real[0]!==SLIDE.next) crossTo(real[0]); }
 }
@@ -1209,11 +1258,13 @@ function frame(){
 
 function buildLabels(){ WORKS.forEach((w,i)=>{ const old=assets[i].label; assets[i].label=labelTexture(w,i); if(old) old.dispose(); });
   screens.forEach(s=>{ s.lm.map=assets[s.wi].label; s.lm.needsUpdate=true; }); }
-function boot(){
+async function boot(){
   buildLabels();
+  // compile every shader once behind the black veil, so the first seconds of animation don't hitch
+  try{ await Promise.race([ renderer.compileAsync?renderer.compileAsync(scene,camera):Promise.resolve(renderer.compile(scene,camera)), new Promise(r=>setTimeout(r,2500)) ]); }catch(e){}
   frame();
   routeHash();
-  requestAnimationFrame(()=>document.getElementById('veil').classList.add('gone'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('veil').classList.add('gone')));
   // labels are only seen in the category grid, so redraw them in the real fonts once they arrive
   try{ Promise.all([document.fonts.load('300 64px Inter'),document.fonts.load('400 40px "JetBrains Mono"')]).then(buildLabels).catch(()=>{}); }catch(e){}
 }
