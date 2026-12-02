@@ -490,7 +490,7 @@ const ABOUT_Z = -300;
 /* ---------------- renderer ---------------- */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setPixelRatio(1);   // start light; raised after a quick check if the machine is fast
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -621,32 +621,33 @@ const POLY=(()=>{
       float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
       void main(){
-        vec2 p=(vUv-.5)*vec2(3.2,1.);
-        float t=uTime+uSweep*6.;
-        vec2 w=vec2(fbm(p*.8+vec2(t*.05,0.)), fbm(p*.8+vec2(0.,t*.04)+5.2));
+        // screen-space, so the light forms broad curtains and soft patches instead of thin bands across the whole width
+        vec2 q=(vS-.5)*vec2(uScr.x/uScr.y,1.);
+        float t=uTime*.6+uSweep*4.;
+        vec2 w=vec2(fbm(q*.9+vec2(t*.02,0.)), fbm(q*.9+vec2(3.1,t*.017)))-.5;
+        vec2 r=q+w*.6;
         vec3 emerald=vec3(.0,.95,.55), teal=vec3(.0,.72,.92), violet=vec3(.6,.25,1.), gold=vec3(1.,.74,.28);
         vec3 col=vec3(0.);
-        for(int i=0;i<4;i++){
+        for(int i=0;i<3;i++){
           float fi=float(i);
-          // each ribbon wanders: its path, thickness and presence all come from slow noise, never a fixed rhythm
-          float yc=(fbm(vec2(p.x*.45+fi*7.3+w.x*.8, t*.05+fi*3.1))-.5)*1.3+(fi-1.5)*.16;
-          yc+=sin(p.x*1.7+t*(.32+fi*.07)+fi*2.1)*.05+sin(p.x*4.3-t*(.5+fi*.05)+fi)*.018;   // the curtain ripples sideways
-          float dy=p.y-yc;
-          float n=fbm(vec2(p.x*.9+fi*2.7, t*.08+fi));
-          float up=mix(1.6,5.5,n);
-          float r=dy>0.? exp(-dy*up) : exp(-dy*dy*mix(120.,30.,n));     // sharp lower edge, soft curtain above
-          float presence=smoothstep(.48,.78,fbm(vec2(p.x*.55+fi*4.1-t*.045, fi*1.7+t*.02)));
-          // soft, broad variation only: no fine vertical rays, which read as lines sweeping across
-          float rays=.55+.45*fbm(vec2(p.x*1.6+w.x*1.5+fi*9., t*.12+fi*2.));
-          float k=clamp(dy*1.4+.15+(w.y-.5)*.4,0.,1.);
+          // each curtain is a slow, wide wave; it rises and falls across the screen
+          float yc=-.2+fi*.18+.2*sin(r.x*.9+fi*2.3+t*.03)+(fbm(vec2(r.x*.6+fi*5.,t*.02))-.5)*.35;
+          float dy=r.y-yc;
+          float body=dy>0.? exp(-dy*(2.2+fi*.8)) : exp(-dy*dy*20.);
+          // folds bend with height and are low contrast, so they never read as straight lines
+          float fold=.68+.32*fbm(vec2(r.x*2.2+dy*1.4+fi*7., r.y*.4-t*.03));
+          // light only appears in parts of each curtain
+          float patch=smoothstep(.4,.72,fbm(vec2(r.x*.7+fi*3.3-t*.015, r.y*.5+fi*1.9)));
+          float k=clamp(dy*1.6+.2,0.,1.);
           vec3 c=k<.45?mix(emerald,teal,k/.45):mix(teal,violet,(k-.45)/.55);
-          float amp=.5+.5*fbm(vec2(fi*13.,t*.12));
-          col+=c*r*presence*rays*amp;
-          float g=pow(clamp(r*presence*rays,0.,1.),3.)*smoothstep(.6,.85,fbm(vec2(p.x*3.+fi*5.,t*.15)));
-          col+=gold*g*.9;
+          float e=body*fold*patch*(.6+.4*fbm(vec2(fi*11.,t*.05)));
+          col+=c*e;
+          col+=gold*pow(clamp(e,0.,1.),3.)*.6;
         }
-        float shadow=.7+.3*smoothstep(.3,.7,fbm(p*1.4+w*1.2+vec2(t*.02,0.)));
-        float vig=(1.-smoothstep(.25,1.25,length((vUv-.5)*vec2(1.6,1.))));
+        float haze=fbm(r*1.3+vec2(t*.01,0.));
+        col+=mix(teal,violet,haze)*smoothstep(.5,.85,haze)*.2;
+        float shadow=.75+.25*smoothstep(.3,.7,fbm(r*1.4+vec2(t*.02,0.)));
+        float vig=(1.-smoothstep(.3,1.2,length((vS-.5)*vec2(1.3,1.))));
         float aur=clamp(dot(col,vec3(.33))*3.5,0.,1.);
         gl_FragColor=vec4(col*shadow*.15*vig, aur);   // the work's images are added afterwards at full resolution
       }` });
@@ -814,7 +815,17 @@ function fetchTex(path){ return new Promise(res=>{
 }); }
 const loadTexP=path=>{ if(MISSING.has(path)) return Promise.resolve(null); if(!TEXCACHE.has(path)) TEXCACHE.set(path,fetchTex(path)); return TEXCACHE.get(path); };
 // load the covers nearest the front first, the rest a moment later
-WORKS.forEach((w,i)=>setTimeout(()=>loadTexP(coverOf(w)).then(t=>{ if(!t){ queuePlaceholder(i); return; } assets[i].tex=t; assets[i].real=true; screens.forEach(s=>{ if(s.wi===i) s.setTex(t); }); }), (i<3||i>=N-2)?0:400+i*60));
+// covers arrive in any order but are handed to the GPU one at a time, at least 120ms apart, so no frame takes several uploads
+const upQ=[]; let upBusy=false;
+function pumpUp(){ if(upBusy) return; const job=upQ.shift(); if(!job) return; upBusy=true;
+  try{ renderer.initTexture(job.t); }catch(e){}
+  job.done(); setTimeout(()=>{ upBusy=false; pumpUp(); },120); }
+const coverReady=[];
+WORKS.forEach((w,i)=>{ const near=(i<3||i>=N-2);
+  coverReady[i]=new Promise(done=>setTimeout(()=>loadTexP(coverOf(w)).then(t=>{
+    if(!t){ queuePlaceholder(i); done(); return; }
+    upQ.push({ t, done:()=>{ assets[i].tex=t; assets[i].real=true; screens.forEach(s=>{ if(s.wi===i) s.setTex(t); }); done(); } });
+    pumpUp(); }), near?0:900+i*90)); });
 
 const geo = new THREE.PlaneGeometry(PW+PAD, PH+PAD, 48, 32);
 const HITGEO=new THREE.PlaneGeometry(PW,PH), HITMAT=new THREE.MeshBasicMaterial({ visible:false });
@@ -1137,6 +1148,7 @@ function crossTo(t){
   SLIDE.cur=shown||t; SLIDE.next=t; SLIDE.mix=0; SLIDE.last=performance.now();
   B.tA.value=SLIDE.cur; B.uAspA.value=aspOf(SLIDE.cur); B.tB.value=t; B.uAspB.value=aspOf(t);
 }
+let SLIDE_START=performance.now()+2500;
 async function setSlideWork(a){
   SLIDE.work=a; const w=WORKS[a], gl=galleryList(w), n=gl.length;
   SLIDE.list=[assets[a].tex]; SLIDE.idx=0; crossTo(assets[a].tex);
@@ -1148,7 +1160,7 @@ async function setSlideWork(a){
 function updateSlide(dt,now){
   const B=POLY.u; if(!B) return;
   const a=mod(Math.round(p),N);
-  if(a!==SLIDE.work && Math.abs(p-target)<.2) setSlideWork(a);
+  if(a!==SLIDE.work && Math.abs(p-target)<.2 && now>SLIDE_START) setSlideWork(a);
   SLIDE.mix=Math.min(1,SLIDE.mix+dt/2.6); const m=SLIDE.mix; B.uMix.value=m*m*(3-2*m);
   if(SLIDE.mix>=1 && SLIDE.list.length>1 && now-SLIDE.last>6500){ SLIDE.idx=(SLIDE.idx+1)%SLIDE.list.length; crossTo(SLIDE.list[SLIDE.idx]); }
   const want=(mode==='spiral'&&!travel)?1:0; SLIDE.op+=(want-SLIDE.op)*(1-Math.exp(-dt*1.5)); B.uImg.value=SLIDE.op;
@@ -1168,9 +1180,9 @@ let perfN=0, perfT=0, perfDone=false;
 function frame(){
   const rawDt=clock.getDelta(), dt=Math.min(rawDt,.05), t=clock.elapsedTime, now=performance.now();
   // after warming up, measure ~2s of frames; if the laptop struggles, render at a lower resolution
-  if(!perfDone && t>1.5){ perfN++; perfT+=rawDt;
+  if(!perfDone && t>4){ perfN++; perfT+=rawDt;
     if(perfT>2){ perfDone=true; const fps=perfN/perfT;
-      if(fps<45 && renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); onResize(); } } }
+      if(fps>=56 && devicePixelRatio>1){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); onResize(); } } }
   U.uTime.value=t;
   if(mode==='spiral'&&!detailOpen&&!down&&!travel&&now-lastInput>7000&&now-lastAuto>5600){ target=Math.round(target)+1; lastAuto=now; }
   p+=(target-p)*(1-Math.exp(-dt*2.6));
@@ -1257,16 +1269,18 @@ function frame(){
 }
 
 function buildLabels(){ WORKS.forEach((w,i)=>{ const old=assets[i].label; assets[i].label=labelTexture(w,i); if(old) old.dispose(); });
-  screens.forEach(s=>{ s.lm.map=assets[s.wi].label; s.lm.needsUpdate=true; }); }
+  screens.forEach(s=>{ s.lm.map=assets[s.wi].label; }); }
 async function boot(){
   buildLabels();
   // compile every shader once behind the black veil, so the first seconds of animation don't hitch
+  // wait (briefly) for the covers that are on screen at the start, so they don't pop in while the page is animating
+  await Promise.race([ Promise.all([0,1,2,N-1,N-2].map(i=>coverReady[i])), new Promise(r=>setTimeout(r,1800)) ]);
   try{ await Promise.race([ renderer.compileAsync?renderer.compileAsync(scene,camera):Promise.resolve(renderer.compile(scene,camera)), new Promise(r=>setTimeout(r,2500)) ]); }catch(e){}
   frame();
   routeHash();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('veil').classList.add('gone')));
   // labels are only seen in the category grid, so redraw them in the real fonts once they arrive
-  try{ Promise.all([document.fonts.load('300 64px Inter'),document.fonts.load('400 40px "JetBrains Mono"')]).then(buildLabels).catch(()=>{}); }catch(e){}
+  try{ Promise.all([document.fonts.load('300 64px Inter'),document.fonts.load('400 40px "JetBrains Mono"')]).then(()=>idle(buildLabels)).catch(()=>{}); }catch(e){}
 }
 boot();
 </script>
